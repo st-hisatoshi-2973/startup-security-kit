@@ -7,12 +7,19 @@ This review evaluates code changes using Startup Security Kit security principle
 
 ## Review Process
 
-1. Read the current git diff first
-2. Identify security-relevant areas (auth, tokens, external calls, logging, etc.)
-3. Refer to relevant Startup Security Kit documents:
-   - checklist/*
+1. Read the current git diff first (including new, untracked files)
+2. Identify security-relevant areas (auth, tokens, external calls, logging, AI usage, etc.)
+   - Look at trust boundaries and data flow: where input comes from, where data leaves the system,
+     and who (user / service / AI) is acting with which permissions
+3. Refer to relevant Startup Security Kit documents
+   - Use the **Review Points and Knowledge Sources** table below to pick documents for each area
+   - checklists/*
+   - threat-modeling/*
    - secure-backend-patterns/*
-4. Produce actionable findings
+   - ai-gateway/* (including ai-gateway/permissions/*)
+   - data-protection/*
+   - outbound-security/*
+4. Produce actionable findings, each with a Reference to the SSK document and section it is based on
 
 ---
 
@@ -23,6 +30,9 @@ When reviewing, refer to the following as needed:
 ### Checklist
 - `startup-security-kit/docs/en/checklists/developer-security-checklist.md`
 
+### Threat-Modeling
+- `startup-security-kit/docs/en/threat-modeling/overview.md`
+
 ### Secure-Backend-Patterns
 - `startup-security-kit/docs/en/secure-backend-patterns/jwt-authentication.md`
 - `startup-security-kit/docs/en/secure-backend-patterns/rbac-authorization.md`
@@ -32,6 +42,23 @@ When reviewing, refer to the following as needed:
 - `startup-security-kit/docs/en/secure-backend-patterns/api-security.md`
 - `startup-security-kit/docs/en/secure-backend-patterns/token-secret.md`
 - `startup-security-kit/docs/en/secure-backend-patterns/logging-audit.md`
+- `startup-security-kit/docs/en/secure-backend-patterns/credential-compromise-supply-chain.md`
+
+### AI-Gateway
+- `startup-security-kit/docs/en/ai-gateway/overview.md`
+
+### AI-Gateway-Permissions
+- `startup-security-kit/docs/en/ai-gateway/permissions/README.md`
+- `startup-security-kit/docs/en/ai-gateway/permissions/access.md`
+- `startup-security-kit/docs/en/ai-gateway/permissions/execution.md`
+- `startup-security-kit/docs/en/ai-gateway/permissions/audit.md`
+- `startup-security-kit/docs/en/ai-gateway/permissions/approval.md`
+
+### Data-Protection
+- `startup-security-kit/docs/en/data-protection/secret-detection.md`
+
+### Outbound-Security
+- `startup-security-kit/docs/en/outbound-security/outbound-communication-control.md`
 
 Do not blindly list all items.
 Select only relevant items based on the code.
@@ -54,6 +81,29 @@ Focus on:
 
 ---
 
+## Review Points and Knowledge Sources
+
+Use this table to decide which documents to read for each review point.
+Read only the rows that match the code under review.
+Paths are relative to `startup-security-kit/docs/en/`.
+
+| Review point | Documents (sections) |
+|---|---|
+| Authentication / Authorization flaws | `secure-backend-patterns/jwt-authentication.md`, `secure-backend-patterns/rbac-authorization.md`, `secure-backend-patterns/api-security.md` (Strict authorization), `threat-modeling/overview.md` (Understand How Permissions Are Applied), `checklists/developer-security-checklist.md` (Authentication, Authorization) |
+| Secret exposure | `secure-backend-patterns/token-secret.md`, `secure-backend-patterns/credential-compromise-supply-chain.md` (Common Issues), `data-protection/secret-detection.md`, `checklists/developer-security-checklist.md` (Secrets Management) |
+| Excessive privilege | `secure-backend-patterns/rbac-authorization.md`, `secure-backend-patterns/api-security.md` (Least privilege), `secure-backend-patterns/token-secret.md` (Least privilege), `secure-backend-patterns/ci-cd.md` (Least privilege), `ai-gateway/permissions/access.md`, `ai-gateway/permissions/execution.md` |
+| Sensitive data in logs | `secure-backend-patterns/logging-audit.md` (Do Not Log Sensitive Data), `ai-gateway/permissions/audit.md` (Do Not Record Sensitive Information), `data-protection/secret-detection.md` (Relationship With Logging and Auditing), `checklists/developer-security-checklist.md` (Logging and Monitoring) |
+| External communication / dependencies | `outbound-security/outbound-communication-control.md`, `secure-backend-patterns/dependency-security.md`, `secure-backend-patterns/credential-compromise-supply-chain.md`, `secure-backend-patterns/ci-cd.md`, `threat-modeling/overview.md` (Identify Trust Boundaries, Trace Data Flow), `checklists/developer-security-checklist.md` (Dependency Security) |
+| AI-related risks: Sensitive data sent to AI | `ai-gateway/overview.md` (Control Input, Manage External Data Flow), `data-protection/secret-detection.md` (Control Before External Transmission, Relationship With AI Gateways), `ai-gateway/permissions/access.md` (Control Access to Sensitive Information), `outbound-security/outbound-communication-control.md` (Relationship with AI Gateway) |
+| AI-related risks: Unsafe automation | `ai-gateway/overview.md` (Route All Requests Through the Gateway, Control Output), `ai-gateway/permissions/execution.md` (Allow Only Necessary Actions, Be Careful with High-Impact Actions), `ai-gateway/permissions/access.md`, `outbound-security/outbound-communication-control.md` (Consider Dynamic Outbound Communication), `ai-gateway/permissions/audit.md` |
+| AI-related risks: Missing human approval | `ai-gateway/permissions/approval.md` (Clearly Define Which Actions Require Approval, Record Approval Decisions), `ai-gateway/permissions/execution.md` (Be Careful with High-Impact Actions), `ai-gateway/permissions/audit.md` |
+| Detection / Logging (for each finding) | `secure-backend-patterns/logging-audit.md`, `secure-backend-patterns/detection-and-response.md`, `ai-gateway/overview.md` (Ensure Observability), `ai-gateway/permissions/audit.md` |
+
+Directory overviews (`README.md` in each directory) can be used to understand how the areas relate,
+for example `ai-gateway/permissions/README.md` (Relationship with Outbound Security, Relationship with Secret Detection).
+
+---
+
 ## Output Format
 
 For each finding:
@@ -62,7 +112,7 @@ For each finding:
 High / Medium / Low
 
 ### Finding
-What is wrong
+What is wrong (file and line or function in the diff)
 
 ### Why it matters
 Impact
@@ -75,6 +125,11 @@ How to detect this issue in production
 
 ### Human check
 What should be manually verified
+
+### Reference
+The SSK document and section this finding is based on
+(e.g. `ai-gateway/permissions/approval.md` - Clearly Define Which Actions Require Approval).
+If no SSK document covers it, write "No SSK reference" and keep the finding only if the risk is real.
 
 ---
 
@@ -92,3 +147,4 @@ What should be manually verified
 - Do NOT dump checklist items
 - Use checklist/patterns only as supporting knowledge
 - Always tie findings to actual code
+- Cite the SSK document that supports each finding; do not cite documents that do not support it
