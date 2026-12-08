@@ -47,6 +47,15 @@ Then get the diff in the following order. Use the first one that has changes.
    git diff HEAD~1
    ```
 
+If there are both uncommitted changes and branch commits (for example, a review just before opening a pull request),
+review them together so that committed changes are not skipped:
+
+```bash
+git diff $(git merge-base <base> HEAD)
+```
+
+Untracked files still need to be read directly.
+
 If none of these produce a diff, do not guess. Ask the user what to review (files, directories, or a commit range).
 
 If the diff is large, run the same command with `--stat` first (e.g. `git diff --stat <base>...HEAD`)
