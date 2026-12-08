@@ -16,13 +16,14 @@ git status --short
 
 Then get the diff in the following order. Use the first one that has changes.
 
-1. Uncommitted changes (staged + unstaged)
+1. Uncommitted changes (staged + unstaged) and untracked files
 
    ```bash
    git diff HEAD
    ```
 
    `git diff` does not show untracked files. Read the untracked files (`??` in `git status --short`) directly.
+   If `git status --short` shows anything (including only untracked files), review these changes.
 
 2. Branch changes against the default branch
 
@@ -34,7 +35,7 @@ Then get the diff in the following order. Use the first one that has changes.
 
    If this fails (no remote, or `origin/HEAD` is not set), use `main`, or `master` if `main` does not exist
    (`git rev-parse --verify main`).
-   If the current branch is the base branch itself, skip to 3.
+   If the current branch is the base branch itself, or the diff below is empty, go to 3.
 
    ```bash
    git diff <base>...HEAD
