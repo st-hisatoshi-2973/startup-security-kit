@@ -1,0 +1,54 @@
+# Documentation quality checks: markdownlint, relative links, en/ja structure.
+#
+# Hardening (see docs/en/secure-backend-patterns/ci-cd.md and
+# dependency-security.md):
+# - read-only token (least privilege), no secrets used
+# - runs on pull_request (not pull_request_target), so code from a PR never
+#   runs with write permissions or secrets
+# - actions pinned to full commit SHAs (version in comment), updated via Dependabot
+# - checkout does not persist credentials
+# - tool versions pinned; npm lifecycle scripts disabled
+name: Docs
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs:
+    name: Docs checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+
+      - name: Lint Markdown (markdownlint-cli2)
+        env:
+          npm_config_ignore_scripts: "true"
+        run: npx --yes markdownlint-cli2@0.24.2
+
+      - name: Check relative links
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-links.py
+
+      - name: Check docs/en and docs/ja structure
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-en-ja-structure.py

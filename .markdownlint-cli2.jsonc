@@ -1,0 +1,56 @@
+// markdownlint-cli2 configuration for Startup Security Kit.
+//
+// Policy: the rules are intentionally relaxed so that the current documents
+// pass as-is. Documents are NOT reformatted as part of introducing this check.
+// Each disabled / relaxed rule below has a reason. Rules marked
+// "(re-enable candidate)" have only a few violations and can be turned back on
+// after the documents are fixed in a separate change.
+{
+  // Lint every Markdown file in the repository (README, docs, templates, .github).
+  "globs": ["**/*.md"],
+  // Respect .gitignore (e.g. local .claude/ directories).
+  "gitignore": true,
+  "config": {
+    "default": true,
+
+    // --- Disabled: style used intentionally throughout the documents ---
+
+    // Long lines: prose paragraphs and Japanese text are not wrapped.
+    "MD013": false,
+    // Multiple H1: documents use "#" for each major section.
+    "MD025": false,
+    // Emphasis used as heading: bold sentences are used as key-point callouts.
+    "MD036": false,
+    // Fenced code language: plain ``` blocks are used for flow diagrams and trees.
+    "MD040": false,
+    // Table column style: tables use compact pipes without aligned padding.
+    "MD060": false,
+    // Ordered list prefix: numbered steps in README are split by code blocks,
+    // so each item becomes its own list starting at 2, 3, ...
+    "MD029": false,
+    // Heading increment: some documents jump from "#" to "###" (README feature
+    // list, jwt-authentication.md).
+    "MD001": false,
+
+    // --- Relaxed via options ---
+
+    // Duplicate headings: checklists repeat the same topic headings under
+    // "Quick Checklist" and "Detailed Checklist". Only siblings must be unique.
+    "MD024": { "siblings_only": true },
+    // Inline HTML: <br> is used inside table cells.
+    "MD033": { "allowed_elements": ["br"] },
+
+    // --- Disabled: few existing violations (re-enable candidates) ---
+
+    // Missing final newline (13 files).
+    "MD047": false,
+    // Blank lines around headings (docs/ai-review/ai-review.md).
+    "MD022": false,
+    // Blank lines around lists (docs/ai-review/ai-review.md, templates SKILL.md).
+    "MD032": false,
+    // Trailing spaces (2 places).
+    "MD009": false,
+    // Mixed unordered list markers (docs/ja/isms-lite/internal-audit.md).
+    "MD004": false
+  }
+}
