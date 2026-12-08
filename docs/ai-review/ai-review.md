@@ -15,12 +15,12 @@ This review evaluates code changes using Startup Security Kit security principle
      what the AI can access and execute, and whether its output is validated, approved, and recorded before it takes effect
 3. Refer to relevant Startup Security Kit documents
    - Use the **Review Points and Knowledge Sources** table below to pick documents for each area
-   - checklists/*
-   - threat-modeling/*
-   - secure-backend-patterns/*
-   - ai-gateway/* (including ai-gateway/permissions/*)
-   - data-protection/*
-   - outbound-security/*
+   - `checklists/*`
+   - `threat-modeling/*`
+   - `secure-backend-patterns/*`
+   - `ai-gateway/*` (including `ai-gateway/permissions/*`)
+   - `data-protection/*`
+   - `outbound-security/*`
 4. Produce actionable findings, each with a Reference to the SSK document and section it is based on
 
 ---
