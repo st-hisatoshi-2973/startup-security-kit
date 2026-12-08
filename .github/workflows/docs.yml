@@ -8,6 +8,8 @@
 # - actions pinned to full commit SHAs (version in comment), updated via Dependabot
 # - checkout does not persist credentials
 # - tool versions pinned; npm lifecycle scripts disabled
+# - check scripts treat PR content as untrusted (no symlinks followed, log
+#   output escaped, linear-time parsing) and are covered by unit tests
 name: Docs
 
 on:
@@ -44,6 +46,12 @@ jobs:
         env:
           npm_config_ignore_scripts: "true"
         run: npx --yes markdownlint-cli2@0.24.2
+
+      - name: Test docs check scripts
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover -s scripts/tests -t scripts/tests -v
 
       - name: Check relative links
         if: ${{ !cancelled() }}
